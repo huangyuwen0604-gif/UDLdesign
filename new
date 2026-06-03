@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>UDL 閱讀理解學習單與簡報生成器</title>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.8;
+      background: #f8fafc;
+    }
+    h1 { color: #1e3a8a; }
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 16px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 18px;
+      margin: 8px 8px 8px 0;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #1d4ed8; }
+    pre {
+      white-space: pre-wrap;
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>UDL 閱讀理解學習單與簡報生成器</h1>
+
+  <label>課文題目</label>
+  <input id="title" placeholder="請輸入課文題目">
+
+  <label>課文全文</label>
+  <textarea id="content" rows="12" placeholder="請貼上課文全文"></textarea>
+
+  <button onclick="generatePrompt()">生成學習單提示詞</button>
+  <button onclick="copyPrompt()">複製提示詞</button>
+  <button onclick="generatePPT()">下載簡報 PPTX</button>
+
+  <h2>生成結果</h2>
+  <pre id="output"></pre>
+
+  <script>
+    function generatePrompt() {
+      const title = document.getElementById("title").value.trim();
+      const content = document.getElementById("content").value.trim();
+
+      const prompt = `你是一位具備雙重專業背景的「全語文教學設計大師」。
+
+請根據以下課文，設計一份 1 至 2 頁 A4 大小、可直接列印給學生作答的「UDL 差異化閱讀理解學習單」。
+
+課文題目：
+${title}
+
+課文全文：
+${content}
+
+請遵守以下規範：
+
+1. 純學生視角，不要出現給老師的教學建議、設計理念、評量藍圖或教學指引。
+2. 設計 3 到 4 個核心題組。
+3. 每個題組都要包含：
+   - 題組標題與前導語
+   - 基礎題：尋找線索，適合需要支持的學生
+   - 核心題：思考挑戰，適合一般學生
+   - 進階題：生活連結，適合表現優異學生
+4. 基礎題請提供明確線索，例如段落、行數、關鍵字或詞庫。
+5. 進階題不得只要求學生寫心得或感想，必須引導學生提出理由、文本證據、不同觀點，或進行價值判斷與比較評估。
+6. 每個題組：
+   - 基礎題 2 到 3 題
+   - 核心題 1 到 2 題
+   - 進階題 1 題
+7. 全份學習單總題數以 12 到 18 題為原則。
+8. 所有簡答題、填充題、開放式問答題都要提供足夠作答空間。
+9. 使用繁體中文。
+10. 禁止使用 LaTeX、特殊編碼或程式碼區塊。
+11. 箭頭請使用 ➔、-> 或 =>。
+12. 輸出完學習單後請直接結束，不要加上對話結語。
+
+請直接輸出學習單內容。`;
+
+      document.getElementById("output").textContent = prompt;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById("output").textContent;
+      navigator.clipboard.writeText(text);
+      alert("已複製提示詞！");
+    }
+
+    function generatePPT() {
+      const title = document.getElementById("title").value.trim() || "UDL閱讀理解課程";
+      const content = document.getElementById("content").value.trim();
+
+      const pptx = new pptxgen();
+      pptx.layout = "LAYOUT_WIDE";
+
+      let slide1 = pptx.addSlide();
+      slide1.addText(title, {
+        x: 0.8, y: 1.2, w: 11.5, h: 1,
+        fontSize: 32, bold: true, color: "1e3a8a"
+      });
+      slide1.addText("UDL 差異化閱讀理解課程", {
+        x: 0.8, y: 2.3, w: 11, h: 0.6,
+        fontSize: 22
+      });
+
+      let slide2 = pptx.addSlide();
+      slide2.addText("課程目標", {
+        x: 0.6, y: 0.5, w: 12, h: 0.6,
+        fontSize: 28, bold: true
+      });
+      slide2.addText([
+        "1. 擷取文本中的重要訊息",
+        "2. 推論角色、事件與情節之間的關係",
+        "3. 統整段落重點並說明理由",
+        "4. 連結生活經驗並提出個人觀點"
+      ].join("\n"), {
+        x: 1, y: 1.5, w: 11, h: 3,
+        fontSize: 22, breakLine: false
+      });
+
+      let slide3 = pptx.addSlide();
+      slide3.addText("差異化學習任務", {
+        x: 0.6, y: 0.5, w: 12, h: 0.6,
+        fontSize: 28, bold: true
+      });
+      slide3.addText([
+        "鷹架組：尋找線索，完成基礎理解",
+        "一般組：分析原因、結果與人物想法",
+        "挑戰組：提出觀點、理由與文本證據"
+      ].join("\n"), {
+        x: 1, y: 1.5, w: 11, h: 3,
+        fontSize: 22
+      });
+
+      let slide4 = pptx.addSlide();
+      slide4.addText("課文重點摘要", {
+        x: 0.6, y: 0.5, w: 12, h: 0.6,
+        fontSize: 28, bold: true
+      });
+      slide4.addText(content.slice(0, 250) + (content.length > 250 ? "……" : ""), {
+        x: 1, y: 1.4, w: 11, h: 4,
+        fontSize: 18,
+        fit: "shrink"
+      });
+
+      let slide5 = pptx.addSlide();
+      slide5.addText("課堂討論問題", {
+        x: 0.6, y: 0.5, w: 12, h: 0.6,
+        fontSize: 28, bold: true
+      });
+      slide5.addText([
+        "1. 這篇課文最重要的訊息是什麼？",
+        "2. 文中人物或事件發生了什麼變化？",
+        "3. 你同意作者或角色的想法嗎？請說明理由。",
+        "4. 這篇課文和你的生活經驗有什麼連結？"
+      ].join("\n"), {
+        x: 1, y: 1.5, w: 11, h: 4,
+        fontSize: 21
+      });
+
+      pptx.writeFile({ fileName: title + "_UDL閱讀理解簡報.pptx" });
+    }
+  </script>
+</body>
+</html>
